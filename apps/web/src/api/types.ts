@@ -79,6 +79,8 @@ export interface MediaAsset {
   mime_type: string
   size_bytes: number
   download_url: string
+  provider?: 'local' | 'superbed'
+  external_url?: string | null
 }
 
 export interface KnowledgeArticle {

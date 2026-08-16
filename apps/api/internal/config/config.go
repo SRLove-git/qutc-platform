@@ -20,6 +20,10 @@ type Config struct {
 	RedisDB                 int
 	PublicCacheTTL          time.Duration
 	ServerAdapterTimeout    time.Duration
+	SuperbedEnabled         bool
+	SuperbedToken           string
+	SuperbedUploadURL       string
+	SuperbedTimeout         time.Duration
 	CORSAllowedOrigins      []string
 	AuthRateLimitPerMinute  int
 	PublicWriteLimitPerHour int
@@ -45,6 +49,10 @@ func Load() Config {
 		RedisDB:                 integer("REDIS_DB", 0),
 		PublicCacheTTL:          duration("PUBLIC_CACHE_TTL", 30*time.Second),
 		ServerAdapterTimeout:    duration("SERVER_ADAPTER_TIMEOUT", 5*time.Second),
+		SuperbedEnabled:         boolean("SUPERBED_ENABLED", false),
+		SuperbedToken:           strings.TrimSpace(os.Getenv("SUPERBED_TOKEN")),
+		SuperbedUploadURL:       value("SUPERBED_UPLOAD_URL", "https://api.superbed.cn/upload"),
+		SuperbedTimeout:         duration("SUPERBED_TIMEOUT", 30*time.Second),
 		CORSAllowedOrigins:      csv(value("CORS_ALLOWED_ORIGINS", "http://localhost:8082,http://127.0.0.1:8082,http://localhost,http://127.0.0.1")),
 		AuthRateLimitPerMinute:  positiveInteger("AUTH_RATE_LIMIT_PER_MINUTE", 20),
 		PublicWriteLimitPerHour: positiveInteger("PUBLIC_WRITE_LIMIT_PER_HOUR", 10),

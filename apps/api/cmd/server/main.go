@@ -2,6 +2,7 @@ package main
 
 import (
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/config"
@@ -11,6 +12,7 @@ import (
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/database"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/logging"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/serveradapter"
+	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/superbed"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/service"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
@@ -35,6 +37,11 @@ func main() {
 	}
 	publicCache := cache.New(cfg.RedisAddr, cfg.RedisPassword, cfg.RedisDB, cfg.PublicCacheTTL)
 
+	var superbedUploader *superbed.Uploader
+	if cfg.SuperbedEnabled && strings.TrimSpace(cfg.SuperbedToken) != "" {
+		superbedUploader = superbed.New(cfg.SuperbedToken, cfg.SuperbedUploadURL, cfg.SuperbedTimeout)
+	}
+
 	if cfg.AppEnv == "production" {
 		gin.SetMode(gin.ReleaseMode)
 	}
@@ -49,6 +56,9 @@ func main() {
 	authHandler := handler.NewAuthHandler(authService)
 	invitationHandler := handler.NewInvitationHandler(db, authService)
 	workspaceHandler := handler.NewWorkspaceHandlerWithServerAdapterTimeout(db, publicCache, cfg.AppEnv, serveradapter.NewMock(), cfg.ServerAdapterTimeout)
+	if superbedUploader != nil {
+		workspaceHandler = workspaceHandler.WithSuperbed(superbedUploader)
+	}
 	portalConfigHandler := handler.NewPortalConfigHandler(db)
 	auditHandler := handler.NewAuditHandler(db)
 	healthHandler := handler.NewHealthHandler(sqldb(db), publicCache)

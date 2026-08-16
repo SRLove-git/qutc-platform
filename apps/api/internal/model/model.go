@@ -170,6 +170,8 @@ type MediaAsset struct {
 	MimeType       string `gorm:"size:120;not null"`
 	SizeBytes      int64  `gorm:"not null"`
 	StoragePath    string `gorm:"size:500;not null"`
+	Provider       string `gorm:"size:24;not null;default:local"`
+	ExternalURL    string `gorm:"size:500;not null;default:''"`
 	CreatedAt      time.Time
 }
 

@@ -14,6 +14,7 @@ import (
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/model"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/cache"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/serveradapter"
+	"github.com/QUTCraft/qutc-platform/apps/api/internal/platform/superbed"
 	"github.com/QUTCraft/qutc-platform/apps/api/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -28,6 +29,7 @@ type WorkspaceHandler struct {
 	cacheNamespace string
 	serverAdapter  serveradapter.Adapter
 	applications   *service.ApplicationDecisionService
+	superbed       *superbed.Uploader
 }
 
 var (
